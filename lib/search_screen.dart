@@ -18,15 +18,14 @@ class _SearchScreenState extends State<SearchScreen> {
   final _cityController = TextEditingController();
   String? _cityName;
   Future<Map<String, dynamic>>? _futureWeather;
-  
+
   final String apiUrl = API_URL;
   final String apiKey = API_KEY;
 
   Future<Map<String, dynamic>> getCurrentWeather(String cityName) async {
     try {
       final result = await http.get(
-        Uri.parse(
-            '$apiUrl?q=$cityName&APPID=$API_KEY'),
+        Uri.parse('$apiUrl?q=$cityName&APPID=$API_KEY'),
       );
       final data = jsonDecode(result.body);
       if (data['cod'] != '200') {
@@ -53,9 +52,7 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Center(child: Text('Weather App')),
-      ),
+      appBar: AppBar(title: const Center(child: Text('Weather App'))),
       body: Padding(
         padding: const EdgeInsets.all(8.0),
         child: SingleChildScrollView(
@@ -74,30 +71,36 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
               const SizedBox(height: 16),
               _futureWeather == null
-                  ? const Center(child: Text('Enter a city to get weather info'))
+                  ? const Center(
+                      child: Text('Enter a city to get weather info'),
+                    )
                   : FutureBuilder(
                       future: _futureWeather,
                       builder: (context, snapshot) {
-                        if (snapshot.connectionState == ConnectionState.waiting) {
-                          return const Center(child: CircularProgressIndicator());
-                        }
-                        if (snapshot.hasError) {
-                          return Text(
-                            snapshot.error.toString(),
+                        if (snapshot.connectionState ==
+                            ConnectionState.waiting) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
                           );
                         }
-          
+                        if (snapshot.hasError) {
+                          return Text("Something went wrong..");
+                        }
+
                         final data = snapshot.data!;
                         final weatherData = data['list'][0];
-                        final currentTemp = (weatherData['main']['temp'] - 273.15)
-                            .toStringAsFixed(2);
+                        final currentTemp =
+                            (weatherData['main']['temp'] - 273.15)
+                                .toStringAsFixed(2);
                         final currentSky = weatherData['weather'][0]['main'];
                         final currentPressure = weatherData['main']['pressure'];
                         final currentHumidity = weatherData['main']['humidity'];
                         final currentWindSpeed = weatherData['wind']['speed'];
                         final chanceOfRain = data['list'][0]['pop'] * 100;
-                        final fellsTemp = (weatherData['main']['feels_like']-273.15).toStringAsFixed(2);
-          
+                        final fellsTemp =
+                            (weatherData['main']['feels_like'] - 273.15)
+                                .toStringAsFixed(2);
+
                         return SingleChildScrollView(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -122,8 +125,9 @@ class _SearchScreenState extends State<SearchScreen> {
                                           children: [
                                             Center(
                                               child: Padding(
-                                                padding:
-                                                    const EdgeInsets.all(4.0),
+                                                padding: const EdgeInsets.all(
+                                                  4.0,
+                                                ),
                                                 child: Text(
                                                   '$currentTemp° C',
                                                   style: const TextStyle(
@@ -154,9 +158,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(
-                                height: 20,
-                              ),
+                              const SizedBox(height: 20),
                               const Text(
                                 'Weather Forecast',
                                 style: TextStyle(
@@ -167,41 +169,39 @@ class _SearchScreenState extends State<SearchScreen> {
                               SingleChildScrollView(
                                 scrollDirection: Axis.horizontal,
                                 child: Row(
-                                  children: List.generate(
-                                    data['list'].length,
-                                    (index) {
-                                      final forecast = data['list'][index];
-                                      final forecastTime =
-                                          _formatDate(forecast['dt_txt']);
-                                      final forecastTemp =
-                                          (forecast['main']['temp'] - 273.15)
-                                              .toStringAsFixed(2);
-                                      final forecastIcon = forecast['weather']
-                                                      [0]['main'] ==
-                                                  'Clouds' ||
-                                              forecast['weather'][0]['main'] ==
-                                                  'Rain'
-                                          ? Icons.cloud
-                                          : Icons.wb_sunny;
-                        
-                                      return Padding(
-                                        padding: const EdgeInsets.all(8.0),
-                                        child: SizedBox(
-                                          width: 120,
-                                          child: CardWidget(
-                                            label: forecastTime,
-                                            icon: forecastIcon,
-                                            value: forecastTemp,
-                                          ),
+                                  children: List.generate(data['list'].length, (
+                                    index,
+                                  ) {
+                                    final forecast = data['list'][index];
+                                    final forecastTime = _formatDate(
+                                      forecast['dt_txt'],
+                                    );
+                                    final forecastTemp =
+                                        (forecast['main']['temp'] - 273.15)
+                                            .toStringAsFixed(2);
+                                    final forecastIcon =
+                                        forecast['weather'][0]['main'] ==
+                                                'Clouds' ||
+                                            forecast['weather'][0]['main'] ==
+                                                'Rain'
+                                        ? Icons.cloud
+                                        : Icons.wb_sunny;
+
+                                    return Padding(
+                                      padding: const EdgeInsets.all(8.0),
+                                      child: SizedBox(
+                                        width: 120,
+                                        child: CardWidget(
+                                          label: forecastTime,
+                                          icon: forecastIcon,
+                                          value: forecastTemp,
                                         ),
-                                      );
-                                    },
-                                  ),
+                                      ),
+                                    );
+                                  }),
                                 ),
                               ),
-                              const SizedBox(
-                                height: 16,
-                              ),
+                              const SizedBox(height: 16),
                               const Text(
                                 'Additional Information',
                                 style: TextStyle(
@@ -260,7 +260,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                     ],
                                   ),
                                 ),
-                              )
+                              ),
                             ],
                           ),
                         );
